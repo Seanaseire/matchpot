@@ -1,0 +1,331 @@
+// Matchpot schema. Matches are not stored: the algorithm computes them from Paint colours
+// (src/lib/colour/match.ts), so they can never be edited by hand.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Brand {
+  /// Slug, for example "citadel". Used in URLs and filters.
+  id      String   @id
+  name    String   @unique
+  /// Other names people search by, for example "Games Workshop" for Citadel.
+  aliases String[] @default([])
+  ranges  Range[]
+  paints  Paint[]
+}
+
+model Range {
+  id      Int     @id @default(autoincrement())
+  brandId String
+  /// As given by the source, for example "Base", "Acrylics Mini Flat".
+  name    String
+  brand   Brand   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  paints  Paint[]
+
+  @@unique([brandId, name])
+}
+
+model Paint {
+  /// Slug of brand and code (or name), for example "tamiya-xf-58". Used in URLs.
+  id         String  @id
+  brandId    String
+  rangeId    Int?
+  name       String
+  code       String?
+  /// Uppercase "#RRGGBB".
+  hex        String  @db.Char(7)
+  /// CIE Lab, worked out from hex when the paint is saved. Matching reads these.
+  labL       Float
+  labA       Float
+  labB       Float
+  /// Null when unknown. The source data has neither yet.
+  finish     String?
+  type       String?
+  /// What it is sold in, every format it comes in: pot, dropper, spray, marker, jar, tin or tube
+  /// (src/lib/containers.ts). Empty where the brand has not been checked yet.
+  containers String[] @default([])
+  /// Where the colour value came from, for example "miniature-paints".
+  source     String
+  /// "unverified" until checked against a real paint.
+  confidence String  @default("unverified")
+
+  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  range Range? @relation(fields: [rangeId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([brandId])
+  @@index([code])
+}
+
+// ---------- Accounts (Auth.js) ----------
+// The four Auth.js models (User, Account, Session, VerificationToken) must keep their field
+// names: the Prisma adapter depends on them.
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+
+  /// Chosen on /welcome after the first sign-in. Null until then: being signed in and having
+  /// an account are different states. Always lowercase, so uniqueness ignores case.
+  username String?  @unique
+  /// Admin access. Only scripts/grant-admin.ts changes it; the admin pages cannot.
+  role     UserRole @default(USER)
+  /// Set when an admin disables the account. A disabled account cannot log in (see the signIn
+  /// callback in src/lib/auth.ts), its sessions are deleted, and nothing else is removed.
+  disabledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  projects   Project[]
+  collection CollectionItem[]
+  reports    Report[]
+  submissions PaintSubmission[]
+  paintReports PaintReport[]
+  reviews     PaintSubmission[] @relation("reviews")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  // Postgres does not index a foreign key on its own. Deleting an account cascades to this
+  // table, so without this the delete scans it.
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Looking a session up uses sessionToken, which is unique and so already indexed. This is for
+  // the other direction: signing a user out of everywhere (admin disables an account) and the
+  // cascade when an account is deleted.
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Distributed fixed-window counters for abuse controls. The key contains a scope and an
+// HMAC, never the email address, account id or IP address itself. Expired rows are removed
+// opportunistically by src/server/rate-limit.ts.
+model RateLimit {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}
+
+// ---------- Projects and saved palettes ----------
+// Private to their owner. A project holds several palettes, for example one per army.
+
+model Project {
+  id     String @id @default(cuid())
+  userId String
+  name   String
+  /// What the project is, in the owner's words. Plain text, up to 2000 characters. Shown on the public page too.
+  description String?
+
+  /// Shared with the community: listed on /explore and viewable by anyone at /p/<slug>.
+  isPublic    Boolean   @default(false)
+  /// Set the first time the project is made public, and kept, so shared links stay valid.
+  slug        String?   @unique
+  /// Whether colour notes show on the public page.
+  showNotes   Boolean   @default(true)
+  publishedAt DateTime?
+  /// Set when an admin hides the project. It is then private and cannot be made public again.
+  hiddenAt    DateTime?
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  palettes Palette[]
+  reports  Report[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([isPublic, publishedAt])
+}
+
+/// A visitor's report about a public project, for the admin queue.
+model Report {
+  id         String       @id @default(cuid())
+  projectId  String
+  /// Null if the reporter's account has since been deleted.
+  reporterId String?
+  /// Up to 500 characters.
+  reason     String
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  project  Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reporter User?   @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  // Resolving a project's open reports when an admin hides it, and checking whether this
+  // reporter already has one open against it (src/server/actions/community.ts).
+  // A partial unique index in 20261223130000_security_limits enforces one OPEN report per
+  // non-null reporter and project. Prisma 6 cannot express partial indexes in this schema.
+  @@index([projectId, status])
+  // Cleared when the reporter's account is deleted.
+  @@index([reporterId])
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+}
+
+model Palette {
+  id        String @id @default(cuid())
+  projectId String
+  name      String
+  /// Paint ids in order, 1 to 10. Not foreign keys: the catalogue is reseeded from the source
+  /// files, and a paint that disappears should drop out of a palette, not delete the palette.
+  paintIds  String[]
+  /// The harmony it was made with, if it came from the generator. Shown, not used.
+  harmony   String?
+  /// Notes on colours, by paint id: { "citadel-mephiston-red": "Base coat for the cloaks" }.
+  /// Up to 250 characters each. Only shown on the project page. A colour's note goes when the
+  /// colour leaves the palette.
+  notes     Json     @default("{}")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, createdAt])
+}
+
+// ---------- Collection ----------
+// The paints a user owns. Private to the owner.
+
+model CollectionItem {
+  userId    String
+  /// Not a foreign key, as with Palette.paintIds: reseeding replaces all paints.
+  paintId   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, paintId])
+}
+
+// ---------- Paint submissions ----------
+// Users suggest paints missing from the catalogue; an admin approves or rejects them.
+// Approving creates a Paint with source "community", which reseeding keeps.
+
+model PaintSubmission {
+  id      String @id @default(cuid())
+  userId  String
+  /// An existing brand id, or null for a brand not in the catalogue yet (see newBrand). Not a foreign key: reseeding replaces brands.
+  brandId  String?
+  /// The brand's name as the submitter typed it, when it is not in the catalogue. Created on approval.
+  newBrand String?
+  name    String
+  code    String?
+  range   String?
+  /// Uppercase "#RRGGBB".
+  hex     String  @db.Char(7)
+  type    String?
+  finish  String?
+  /// Where the colour came from, for the reviewer. Up to 500 characters.
+  note    String?
+
+  status       SubmissionStatus @default(PENDING)
+  /// Shown to the submitter, for example why it was rejected.
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  /// The paint made from it, once approved.
+  paintId      String?
+
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("reviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  // Cleared when the reviewing admin's account is deleted.
+  @@index([reviewedById])
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A user's report that a paint's colour looks wrong. Reviewed on /admin/colours.
+model PaintReport {
+  id           String       @id @default(cuid())
+  /// Not a foreign key: reseeding replaces paints, and the report should survive it.
+  paintId      String
+  /// Null if the reporter's account has since been deleted.
+  reporterId   String?
+  /// too-light, too-dark, wrong-colour or other (src/lib/paint-report.ts).
+  issue        String
+  /// What the reporter thinks it should be, uppercase "#RRGGBB". Optional.
+  suggestedHex String?      @db.Char(7)
+  /// Up to 500 characters. Optional.
+  note         String?
+  status       ReportStatus @default(OPEN)
+  createdAt    DateTime     @default(now())
+  resolvedAt   DateTime?
+
+  reporter User? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  // A partial unique index in 20261223130000_security_limits enforces one OPEN report per
+  // non-null reporter and paint. Prisma 6 cannot express partial indexes in this schema.
+  @@index([paintId])
+  // Cleared when the reporter's account is deleted. The duplicate check filters on paintId
+  // first, which @@index([paintId]) already covers.
+  @@index([reporterId])
+}

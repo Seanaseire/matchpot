@@ -1,0 +1,342 @@
+{
+  "source": "https://uk.humbrol.com/support-and-advice/advice/humbrol-wallchart",
+  "retrieved": "2026-12-17",
+  "description": "Tamiya-to-Humbrol conversion pairs extracted from the manufacturer conversion table.",
+  "pairs": [
+    {
+      "tamiyaCode": "X-1",
+      "tamiyaName": "Gloss Black",
+      "humbrolCode": "21"
+    },
+    {
+      "tamiyaCode": "X-2",
+      "tamiyaName": "Gloss White",
+      "humbrolCode": "22"
+    },
+    {
+      "tamiyaCode": "X-3",
+      "tamiyaName": "Gloss Blue royal Gloss",
+      "humbrolCode": "15"
+    },
+    {
+      "tamiyaCode": "X-4",
+      "tamiyaName": "Gloss Blue",
+      "humbrolCode": "14"
+    },
+    {
+      "tamiyaCode": "X-5",
+      "tamiyaName": "Gloss Green",
+      "humbrolCode": "3"
+    },
+    {
+      "tamiyaCode": "X-6",
+      "tamiyaName": "Gloss Orange",
+      "humbrolCode": "18"
+    },
+    {
+      "tamiyaCode": "X-7",
+      "tamiyaName": "Gloss Red",
+      "humbrolCode": "19"
+    },
+    {
+      "tamiyaCode": "X-8",
+      "tamiyaName": "Gloss Lemon Yellow",
+      "humbrolCode": "69"
+    },
+    {
+      "tamiyaCode": "X-9",
+      "tamiyaName": "Gloss Brown",
+      "humbrolCode": "10"
+    },
+    {
+      "tamiyaCode": "X-10",
+      "tamiyaName": "Gun Metal",
+      "humbrolCode": "53"
+    },
+    {
+      "tamiyaCode": "X-11",
+      "tamiyaName": "Chrome Silver",
+      "humbrolCode": "11"
+    },
+    {
+      "tamiyaCode": "X-12",
+      "tamiyaName": "Gold Leaf",
+      "humbrolCode": "16"
+    },
+    {
+      "tamiyaCode": "X-13",
+      "tamiyaName": "metallic Blue",
+      "humbrolCode": "52"
+    },
+    {
+      "tamiyaCode": "X-14",
+      "tamiyaName": "Gloss Sky Blue",
+      "humbrolCode": "48"
+    },
+    {
+      "tamiyaCode": "X-15",
+      "tamiyaName": "Gloss Light Green",
+      "humbrolCode": "38"
+    },
+    {
+      "tamiyaCode": "X-16",
+      "tamiyaName": "Gloss Purple",
+      "humbrolCode": "68"
+    },
+    {
+      "tamiyaCode": "X-17",
+      "tamiyaName": "Gloss Pink",
+      "humbrolCode": "200"
+    },
+    {
+      "tamiyaCode": "X-18",
+      "tamiyaName": "Semi Gloss Black",
+      "humbrolCode": "85"
+    },
+    {
+      "tamiyaCode": "X-22",
+      "tamiyaName": "Gloss Clear",
+      "humbrolCode": "35"
+    },
+    {
+      "tamiyaCode": "X-25",
+      "tamiyaName": "Clear Green",
+      "humbrolCode": "1325"
+    },
+    {
+      "tamiyaCode": "X-26",
+      "tamiyaName": "Clear Orange",
+      "humbrolCode": "1322"
+    },
+    {
+      "tamiyaCode": "X-27",
+      "tamiyaName": "Clear Red",
+      "humbrolCode": "1321"
+    },
+    {
+      "tamiyaCode": "XF-1",
+      "tamiyaName": "Flat Black",
+      "humbrolCode": "33"
+    },
+    {
+      "tamiyaCode": "XF-2",
+      "tamiyaName": "Flat White",
+      "humbrolCode": "34"
+    },
+    {
+      "tamiyaCode": "XF-3",
+      "tamiyaName": "Flat Yellow",
+      "humbrolCode": "99"
+    },
+    {
+      "tamiyaCode": "XF-4",
+      "tamiyaName": "Flat Yellow Green",
+      "humbrolCode": "81"
+    },
+    {
+      "tamiyaCode": "XF-5",
+      "tamiyaName": "Flat Green",
+      "humbrolCode": "101"
+    },
+    {
+      "tamiyaCode": "XF-6",
+      "tamiyaName": "Flat Copper",
+      "humbrolCode": "12"
+    },
+    {
+      "tamiyaCode": "XF-7",
+      "tamiyaName": "Flat Red",
+      "humbrolCode": "60"
+    },
+    {
+      "tamiyaCode": "XF-8",
+      "tamiyaName": "Flat Blue",
+      "humbrolCode": "25"
+    },
+    {
+      "tamiyaCode": "XF-9",
+      "tamiyaName": "Flat Hull Red",
+      "humbrolCode": "73"
+    },
+    {
+      "tamiyaCode": "XF-10",
+      "tamiyaName": "Flat Brown",
+      "humbrolCode": "98"
+    },
+    {
+      "tamiyaCode": "XF-11",
+      "tamiyaName": "Flat Green J.N.",
+      "humbrolCode": "75"
+    },
+    {
+      "tamiyaCode": "XF-12",
+      "tamiyaName": "Flat Grey J.N.",
+      "humbrolCode": "64"
+    },
+    {
+      "tamiyaCode": "XF-13",
+      "tamiyaName": "Flat Green J.A.",
+      "humbrolCode": "116"
+    },
+    {
+      "tamiyaCode": "XF-14",
+      "tamiyaName": "Flat Grey J.A.",
+      "humbrolCode": "147"
+    },
+    {
+      "tamiyaCode": "XF-15",
+      "tamiyaName": "Flat Flesh",
+      "humbrolCode": "61"
+    },
+    {
+      "tamiyaCode": "XF-16",
+      "tamiyaName": "Flat Aluminium",
+      "humbrolCode": "56"
+    },
+    {
+      "tamiyaCode": "XF-17",
+      "tamiyaName": "Flat Sea Blue",
+      "humbrolCode": "104"
+    },
+    {
+      "tamiyaCode": "XF-18",
+      "tamiyaName": "Flat Medium Blue",
+      "humbrolCode": "96"
+    },
+    {
+      "tamiyaCode": "XF-19",
+      "tamiyaName": "Flat Sky Grey",
+      "humbrolCode": "64"
+    },
+    {
+      "tamiyaCode": "XF-20",
+      "tamiyaName": "Flat Medium Grey",
+      "humbrolCode": "126"
+    },
+    {
+      "tamiyaCode": "XF-21",
+      "tamiyaName": "Flat Sky Green",
+      "humbrolCode": "90"
+    },
+    {
+      "tamiyaCode": "XF-22",
+      "tamiyaName": "Flat RLM Grey",
+      "humbrolCode": "92"
+    },
+    {
+      "tamiyaCode": "XF-23",
+      "tamiyaName": "Flat Light Blue",
+      "humbrolCode": "65"
+    },
+    {
+      "tamiyaCode": "XF-24",
+      "tamiyaName": "Flat Dark Grey",
+      "humbrolCode": "123"
+    },
+    {
+      "tamiyaCode": "XF-25",
+      "tamiyaName": "Flat Light Sea Grey",
+      "humbrolCode": "87"
+    },
+    {
+      "tamiyaCode": "XF-26",
+      "tamiyaName": "Flat Deep Green",
+      "humbrolCode": "30"
+    },
+    {
+      "tamiyaCode": "XF-27",
+      "tamiyaName": "Flat Black Green",
+      "humbrolCode": "91"
+    },
+    {
+      "tamiyaCode": "XF-49",
+      "tamiyaName": "Flat Kaki",
+      "humbrolCode": "72"
+    },
+    {
+      "tamiyaCode": "XF-50",
+      "tamiyaName": "Flat Field Blue",
+      "humbrolCode": "96"
+    },
+    {
+      "tamiyaCode": "XF-51",
+      "tamiyaName": "Flat Kaki Drab",
+      "humbrolCode": "155"
+    },
+    {
+      "tamiyaCode": "XF-52",
+      "tamiyaName": "Flat Earth",
+      "humbrolCode": "29"
+    },
+    {
+      "tamiyaCode": "XF-53",
+      "tamiyaName": "Flat Neutral Grey",
+      "humbrolCode": "153"
+    },
+    {
+      "tamiyaCode": "XF-54",
+      "tamiyaName": "Flat Dark Sea Grey",
+      "humbrolCode": "140"
+    },
+    {
+      "tamiyaCode": "XF-55",
+      "tamiyaName": "Flat Deck Tan",
+      "humbrolCode": "28"
+    },
+    {
+      "tamiyaCode": "XF-56",
+      "tamiyaName": "Flat Metallic Grey",
+      "humbrolCode": "56"
+    },
+    {
+      "tamiyaCode": "XF-57",
+      "tamiyaName": "Flat Buff",
+      "humbrolCode": "83"
+    },
+    {
+      "tamiyaCode": "XF-58",
+      "tamiyaName": "Flat Olive Green",
+      "humbrolCode": "30"
+    },
+    {
+      "tamiyaCode": "XF-59",
+      "tamiyaName": "Flat Desert Yellow",
+      "humbrolCode": "93"
+    },
+    {
+      "tamiyaCode": "XF-60",
+      "tamiyaName": "Flat Dark Yellow",
+      "humbrolCode": "84"
+    },
+    {
+      "tamiyaCode": "XF-61",
+      "tamiyaName": "Flat Dark Green",
+      "humbrolCode": "30"
+    },
+    {
+      "tamiyaCode": "XF-62",
+      "tamiyaName": "Flat Olive Drab",
+      "humbrolCode": "66"
+    },
+    {
+      "tamiyaCode": "XF-63",
+      "tamiyaName": "",
+      "humbrolCode": "67"
+    },
+    {
+      "tamiyaCode": "XF-64",
+      "tamiyaName": "Flat Red Brown",
+      "humbrolCode": "160"
+    },
+    {
+      "tamiyaCode": "XF-65",
+      "tamiyaName": "Flat Field Grey",
+      "humbrolCode": "116"
+    },
+    {
+      "tamiyaCode": "XF-66",
+      "tamiyaName": "Flat Light Grey",
+      "humbrolCode": "87"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules/
+.next/
+.next-e2e/
+*.tsbuildinfo
+
+# Local configuration and provider state
+.env*
+!.env.example
+.vercel/
+
+# Test and analysis output
+coverage/
+coverage-all/
+playwright-report/
+test-results/
+
+# Local design and editor files
+design-lab/
+.DS_Store
+Thumbs.db

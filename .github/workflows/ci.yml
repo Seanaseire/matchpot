@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 26
+  # Local-only test values. CI sends no email and offers no Google login.
+  AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+  EMAIL_FROM: Matchpot <noreply@example.com>
+  TEST_DATABASE_URL: postgresql://painter:painter_ci@localhost:5432/painter_test?schema=public
+  DATABASE_URL: postgresql://painter:painter_ci@localhost:5432/painter_test?schema=public
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16.10-alpine
+        env:
+          POSTGRES_USER: painter
+          POSTGRES_PASSWORD: painter_ci
+          POSTGRES_DB: painter_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U painter" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx next typegen
+      - run: npm run verify:all
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage-all/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_DATABASE_URL: postgresql://painter:painter_ci@localhost:5432/painter_e2e?schema=public
+      E2E_CHANNEL: chromium
+    services:
+      postgres:
+        image: postgres:16.10-alpine
+        env:
+          POSTGRES_USER: painter
+          POSTGRES_PASSWORD: painter_ci
+          POSTGRES_DB: painter_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U painter" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
